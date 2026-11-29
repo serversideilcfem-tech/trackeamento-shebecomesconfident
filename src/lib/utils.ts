@@ -3,8 +3,8 @@ import { twMerge } from "tailwind-merge";
 import { format, toZonedTime } from "date-fns-tz";
 
 // Fuso do dashboard (datas, filtros "Hoje/Ontem", gráfico por dia).
-// Brasília (UTC-3, sem horário de verão).
-export const TIMEZONE = "Europe/Rome";
+// Nova York (America/New_York, com horário de verão EST/EDT).
+export const TIMEZONE = "America/New_York";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
