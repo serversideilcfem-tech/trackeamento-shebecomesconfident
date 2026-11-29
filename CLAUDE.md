@@ -30,8 +30,8 @@ segredo nele.
 - Purchase vai só pra plataforma de origem; origem desconhecida vai pras duas.
 - Pixel dispara só nas páginas de `META_PIXEL_DOMAINS` / `TIKTOK_PIXEL_DOMAINS`
   (vazio = todas).
-- Fuso do dash: `Europe/Rome` (Itália) em `src/lib/utils.ts` — diferente dos outros dashes
-  (URM `America/New_York`, ILC Women `America/Sao_Paulo`). Não sobrescrever ao sincronizar.
+- Fuso do dash: `America/New_York` em `src/lib/utils.ts` (mudado de `Europe/Rome` em 2026-11-29),
+  igual ao URM (`America/New_York`); ILC Women usa `America/Sao_Paulo`. Não sobrescrever ao sincronizar.
 - Check: `node --no-warnings scripts/check-tracking-input.mjs`.
 
 ## Supabase — Padrão de criação de tabelas
