@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
 import { getRealIp } from "@/lib/get-ip";
+import { isBot } from "@/lib/bots";
 import { geoLookup } from "@/lib/geo";
 import { getSetting } from "@/lib/settings";
 import { detectPlatform, cleanClickId } from "@/lib/platform";
@@ -32,8 +33,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing user_id" }, { status: 400 });
     }
 
-    const supabase = createAdminClient();
     const ip = getRealIp(request);
+
+    // Robô de plataforma (Meta/TikTok/Google): não vai pra pixel/CAPI/TikTok/GA4
+    // nem conta no dash
+    if (isBot(ip, user_agent || request.headers.get("user-agent"))) {
+      return NextResponse.json({ skipped: "bot" }, {
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    }
+
+    const supabase = createAdminClient();
     const geo = await geoLookup(ip);
     const platform = detectPlatform({ ttclid, fbclid, utm_source });
 

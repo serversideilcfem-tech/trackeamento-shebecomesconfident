@@ -23,6 +23,17 @@ migration 008), com fallback pras env vars antigas da Vercel. Só os 3 envs do
 Supabase são obrigatórios na Vercel. `/api/config` é público: nunca colocar
 segredo nele.
 
+## Robôs de plataforma (Meta, TikTok, Google)
+
+Trazido do URM Men em 2026-12-07. `src/lib/bots.ts` (`isBot`: IPs do Facebook
+AS32934 e do Googlebot 66.249.64.0/19 + user agent de crawler do Meta,
+TikTok/ByteDance e Google) barra esses acessos em `/api/config` (devolve
+`bot: true` e nenhum pixel; pulse.js zera os IDs), `/api/event` e `/api/lead`
+(não manda pra CAPI/TikTok/GA4 nem grava no banco). `/api/config` usa
+`Cache-Control: private` porque a resposta muda conforme o IP. ⚠ Nunca filtrar
+"bytedance" no user agent: o navegador do app TikTok (lead real) manda
+`BytedanceWebview`.
+
 ## Plataforma, fuso e regras de envio
 
 - Coluna `platform` (meta | tiktok), migration 009. Regra em `src/lib/platform.ts`:

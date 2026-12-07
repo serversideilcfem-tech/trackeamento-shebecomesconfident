@@ -1,13 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getSetting } from "@/lib/settings";
 import { parseDomains, parsePixelUrls } from "@/lib/domains";
+import { getRealIp } from "@/lib/get-ip";
+import { isBot } from "@/lib/bots";
 
 export const dynamic = "force-dynamic";
 
 const HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Cache-Control": "public, max-age=60",
+  // private: a resposta muda conforme quem pede (robô não recebe pixel)
+  "Cache-Control": "private, max-age=60",
 };
 
 export async function OPTIONS() {
@@ -18,7 +21,15 @@ export async function OPTIONS() {
  * GET /api/config — config pública do pulse.js (IDs editados no dash).
  * Só IDs que já são públicos no browser; NUNCA tokens/segredos aqui.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Robô de plataforma (Meta/TikTok/Google) não carrega nem dispara pixel nenhum
+  if (isBot(getRealIp(request), request.headers.get("user-agent"))) {
+    return NextResponse.json(
+      { bot: true, meta_pixel_id: null, tiktok_pixel_id: null, ga4_id: null, ignored_referrers: [], meta_urls: [], tiktok_urls: [] },
+      { headers: HEADERS }
+    );
+  }
+
   const [metaPixelId, tiktokPixelId, ga4Id, ignoredMeta, ignoredTiktok, metaDomains, tiktokDomains] = await Promise.all([
     getSetting("META_PIXEL_ID"),
     getSetting("TIKTOK_PIXEL_ID"),
