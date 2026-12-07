@@ -484,6 +484,8 @@
         // Server aplica a mesma regra via page_url (/api/event).
         if (!pixelAllowed(c.meta_urls))   PIXEL_ID  = null;
         if (!pixelAllowed(c.tiktok_urls)) TIKTOK_ID = null;
+        // Robô de plataforma (Meta/TikTok/Google): nenhum pixel, nem os do data-*
+        if (c.bot) { PIXEL_ID = null; TIKTOK_ID = null; GA4_ID = null; }
       })
       .catch(function (e) { console.warn('[Pulse] /api/config error', e); });
   }
